@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import io from 'socket.io-client';
 import { Trophy, Users, Zap, Brain } from 'lucide-react';
 
-const socket = io('http://localhost:3001');
+const socket = io('https://quizblitz-server.onrender.com');
 
 function App() {
   const [page, setPage] = useState('home');
