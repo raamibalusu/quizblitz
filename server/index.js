@@ -132,18 +132,20 @@ io.on('connection', (socket) => {
     game.questionStartTime = Date.now();
 
     const question = {
-      ...game.questions[0],
+      text: game.questions[0].text,
+      options: game.questions[0].options,
+      correctAnswer: game.questions[0].correctAnswer,
       index: 0,
       total: game.questions.length
     };
 
-    // Don't send explanation yet
-    delete question.explanation;
-
     io.to(code).emit('gameStarted');
-    io.to(code).emit('newQuestion', { question });
-
-    console.log(`▶️ Game ${code} started`);
+    
+    // Small delay to ensure page transition happens first
+    setTimeout(() => {
+      io.to(code).emit('newQuestion', { question });
+      console.log(`▶️ Game ${code} started - Question 1 sent`);
+    }, 500);
   });
 
   // Submit answer with response time
@@ -186,7 +188,7 @@ io.on('connection', (socket) => {
         answer: playerAnswer?.answer,
         correct: playerAnswer?.correct,
         points: playerAnswer?.points || 0,
-        responseTime: playerAnswer?.responseTime,
+        responseTime: playerAnswer?.responseTime || 0,
         score: p.score
       };
     });
@@ -213,15 +215,17 @@ io.on('connection', (socket) => {
         // Next question
         game.questionStartTime = Date.now();
         const question = {
-          ...game.questions[game.currentQuestion],
+          text: game.questions[game.currentQuestion].text,
+          options: game.questions[game.currentQuestion].options,
+          correctAnswer: game.questions[game.currentQuestion].correctAnswer,
           index: game.currentQuestion,
           total: game.questions.length
         };
-        delete question.explanation;
 
         io.to(code).emit('newQuestion', { question });
+        console.log(`➡️ Game ${code} - Question ${game.currentQuestion + 1} sent`);
       }
-    }, 5000); // 5 second delay to show explanation
+    }, 5000);
   });
 
   // Import questions
