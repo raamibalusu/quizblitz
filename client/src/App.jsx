@@ -8,37 +8,46 @@ function App() {
   const [page, setPage] = useState('home');
   const [gameCode, setGameCode] = useState('');
   const [game, setGame] = useState(null);
+  const [currentQuestion, setCurrentQuestion] = useState(null);
+  const [results, setResults] = useState(null);
 
   useEffect(() => {
     socket.on('gameCreated', (data) => {
+      console.log('Game created:', data);
       setGameCode(data.code);
       setGame(data.game);
       setPage('lobby');
     });
 
     socket.on('joinedGame', (data) => {
+      console.log('Joined game:', data);
       setGame(data.game);
       setGameCode(data.game.code);
       setPage('lobby');
     });
 
     socket.on('playerJoined', (data) => {
+      console.log('Player joined:', data);
       setGame(prev => ({ ...prev, players: data.players }));
     });
 
     socket.on('gameStarted', () => {
-      setPage('game');
+      console.log('Game started!');
+      setPage('waiting');
     });
 
     socket.on('newQuestion', (data) => {
-      setGame(prev => ({ ...prev, currentQuestion: data.question }));
+      console.log('New question received:', data);
+      setCurrentQuestion(data.question);
+      setResults(null);
       setPage('game');
     });
 
     socket.on('questionResults', (data) => {
-      setGame(prev => ({ 
-        ...prev, 
-        results: data,
+      console.log('Question results:', data);
+      setResults(data);
+      setGame(prev => ({
+        ...prev,
         players: prev.players.map(p => {
           const result = data.results.find(r => r.playerId === p.id);
           return result ? { ...p, score: result.score } : p;
@@ -48,6 +57,7 @@ function App() {
     });
 
     socket.on('gameEnded', (data) => {
+      console.log('Game ended:', data);
       setGame(prev => ({ ...prev, finalScores: data.scores }));
       setPage('leaderboard');
     });
@@ -81,8 +91,9 @@ function App() {
   if (page === 'join') return <JoinGame setPage={setPage} />;
   if (page === 'import') return <ImportQuestions setPage={setPage} />;
   if (page === 'lobby') return <Lobby game={game} gameCode={gameCode} setPage={setPage} />;
-  if (page === 'game') return <GamePlay game={game} />;
-  if (page === 'results') return <ResultsScreen game={game} />;
+  if (page === 'waiting') return <WaitingScreen />;
+  if (page === 'game') return <GamePlay game={game} question={currentQuestion} />;
+  if (page === 'results') return <ResultsScreen game={game} results={results} />;
   if (page === 'leaderboard') return <Leaderboard game={game} setPage={setPage} />;
 
   return null;
@@ -465,6 +476,7 @@ function Lobby({ game, gameCode, setPage }) {
   const isHost = game && socket.id === game.host;
 
   const handleStart = () => {
+    console.log('Starting game with code:', gameCode);
     socket.emit('startGame', { code: gameCode });
   };
 
@@ -533,7 +545,21 @@ function Lobby({ game, gameCode, setPage }) {
   );
 }
 
-function GamePlay({ game }) {
+function WaitingScreen() {
+  return (
+    <div className="container">
+      <div className="card">
+        <div style={{ textAlign: 'center' }}>
+          <Zap size={64} style={{ marginBottom: '1rem', animation: 'pulse 1.5s infinite' }} />
+          <h2 className="title">Get Ready!</h2>
+          <p style={{ opacity: 0.7 }}>Loading first question...</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function GamePlay({ game, question }) {
   const [selectedAnswer, setSelectedAnswer] = useState(null);
   const [startTime] = useState(Date.now());
   const [timeLeft, setTimeLeft] = useState(15);
@@ -553,7 +579,7 @@ function GamePlay({ game }) {
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [game?.currentQuestion]);
+  }, [question]);
 
   const handleAnswer = (answerIndex) => {
     if (selectedAnswer !== null) return;
@@ -568,8 +594,15 @@ function GamePlay({ game }) {
     });
   };
 
-  const question = game?.currentQuestion;
-  if (!question) return null;
+  if (!question) {
+    return (
+      <div className="container">
+        <div className="card">
+          <p style={{ textAlign: 'center' }}>Loading question...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="container">
@@ -617,15 +650,22 @@ function GamePlay({ game }) {
   );
 }
 
-function ResultsScreen({ game }) {
-  const results = game?.results;
+function ResultsScreen({ game, results }) {
   const isHost = game && socket.id === game.host;
 
   const handleNext = () => {
     socket.emit('nextQuestion', { code: game.code });
   };
 
-  if (!results) return null;
+  if (!results) {
+    return (
+      <div className="container">
+        <div className="card">
+          <p style={{ textAlign: 'center' }}>Loading results...</p>
+        </div>
+      </div>
+    );
+  }
 
   const myResult = results.results.find(r => r.playerId === socket.id);
 
@@ -655,7 +695,7 @@ function ResultsScreen({ game }) {
               <XCircle size={64} color="#ef4444" style={{ marginBottom: '1rem' }} />
               <h2 style={{ color: '#ef4444' }}>Incorrect</h2>
               <p style={{ opacity: 0.7, marginTop: '0.5rem' }}>
-                <Clock size={16} style={{ verticalAlign: 'middle' }} /> {(myResult.responseTime / 1000).toFixed(2)}s
+                <Clock size={16} style={{ verticalAlign: 'middle' }} /> {myResult?.responseTime ? (myResult.responseTime / 1000).toFixed(2) : '0.00'}s
               </p>
             </>
           )}
@@ -671,7 +711,7 @@ function ResultsScreen({ game }) {
             <Brain size={20} />
             Explanation
           </h3>
-          <p style={{ lineHeight: '1.6', opacity: 0.9 }}>
+          <p style={{ lineHeight: '1.6', opacity: 0.9' }}>
             {results.explanation}
           </p>
         </div>
