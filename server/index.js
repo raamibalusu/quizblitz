@@ -31,6 +31,7 @@ try {
 
 // Store active games
 const games = new Map();
+const questionTimers = new Map();
 
 // Generate 5-digit code
 function generateGameCode() {
@@ -47,6 +48,107 @@ function calculateScore(responseTime, isCorrect) {
   if (seconds <= 6) return 750;       // Fast
   if (seconds <= 10) return 500;      // Good
   return 250;                         // Slow but correct
+}
+
+// Auto-advance to next question after 15 seconds
+function startQuestionTimer(code) {
+  // Clear existing timer if any
+  if (questionTimers.has(code)) {
+    clearTimeout(questionTimers.get(code));
+  }
+
+  // Set 15 second timer
+  const timer = setTimeout(() => {
+    const game = games.get(code);
+    if (!game) return;
+
+    console.log(`⏰ Time's up for game ${code}! Auto-advancing...`);
+    
+    // Auto-submit for players who haven't answered
+    game.players.forEach(player => {
+      const hasAnswered = player.answers.length > game.currentQuestion;
+      if (!hasAnswered) {
+        player.answers.push({
+          questionIndex: game.currentQuestion,
+          answer: -1,
+          correct: false,
+          responseTime: 15000,
+          points: 0
+        });
+        console.log(`🤖 Auto-submitted for ${player.name} (no answer)`);
+      }
+    });
+
+    // Send results
+    sendQuestionResults(code);
+  }, 15000); // 15 seconds
+
+  questionTimers.set(code, timer);
+}
+
+function sendQuestionResults(code) {
+  const game = games.get(code);
+  if (!game) return;
+
+  const currentQ = game.questions[game.currentQuestion];
+  
+  // Send results with explanation
+  const results = game.players.map(p => {
+    const playerAnswer = p.answers[game.currentQuestion];
+    return {
+      playerId: p.id,
+      playerName: p.name,
+      answer: playerAnswer?.answer ?? -1,
+      correct: playerAnswer?.correct || false,
+      points: playerAnswer?.points || 0,
+      responseTime: playerAnswer?.responseTime || 15000,
+      score: p.score
+    };
+  });
+
+  io.to(code).emit('questionResults', {
+    correctAnswer: currentQ.correctAnswer,
+    explanation: currentQ.explanation,
+    results
+  });
+
+  // Wait 5 seconds, then send next question or end game
+  setTimeout(() => {
+    game.currentQuestion++;
+
+    if (game.currentQuestion >= game.questions.length) {
+      // Game over
+      const finalScores = game.players
+        .map(p => ({ name: p.name, score: p.score }))
+        .sort((a, b) => b.score - a.score);
+
+      io.to(code).emit('gameEnded', { scores: finalScores });
+      
+      // Clean up timer
+      if (questionTimers.has(code)) {
+        clearTimeout(questionTimers.get(code));
+        questionTimers.delete(code);
+      }
+      
+      console.log(`🏁 Game ${code} ended`);
+    } else {
+      // Next question
+      game.questionStartTime = Date.now();
+      const question = {
+        text: game.questions[game.currentQuestion].text,
+        options: game.questions[game.currentQuestion].options,
+        correctAnswer: game.questions[game.currentQuestion].correctAnswer,
+        index: game.currentQuestion,
+        total: game.questions.length
+      };
+
+      io.to(code).emit('newQuestion', { question });
+      console.log(`➡️ Game ${code} - Question ${game.currentQuestion + 1} sent`);
+      
+      // Start timer for next question
+      startQuestionTimer(code);
+    }
+  }, 5000);
 }
 
 io.on('connection', (socket) => {
@@ -145,6 +247,9 @@ io.on('connection', (socket) => {
     setTimeout(() => {
       io.to(code).emit('newQuestion', { question });
       console.log(`▶️ Game ${code} started - Question 1 sent`);
+      
+      // Start 15-second timer
+      startQuestionTimer(code);
     }, 500);
   });
 
@@ -155,6 +260,13 @@ io.on('connection', (socket) => {
 
     const player = game.players.find(p => p.id === socket.id);
     if (!player) return;
+
+    // Check if player already answered this question
+    const hasAnswered = player.answers.length > game.currentQuestion;
+    if (hasAnswered) {
+      console.log(`⚠️ ${player.name} tried to answer twice - ignored`);
+      return;
+    }
 
     const currentQ = game.questions[game.currentQuestion];
     const isCorrect = answer === currentQ.correctAnswer;
@@ -170,62 +282,31 @@ io.on('connection', (socket) => {
     });
 
     console.log(`📝 ${player.name} answered: ${isCorrect ? '✅' : '❌'} (+${points} pts, ${(responseTime/1000).toFixed(2)}s)`);
+
+    // Check if all players have answered
+    const allAnswered = game.players.every(p => p.answers.length > game.currentQuestion);
+    
+    if (allAnswered) {
+      console.log(`✅ All players answered! Showing results for game ${code}`);
+      
+      // Cancel auto-advance timer
+      if (questionTimers.has(code)) {
+        clearTimeout(questionTimers.get(code));
+      }
+      
+      // Send results immediately
+      sendQuestionResults(code);
+    }
   });
 
-  // Next question
+  // Next question (host only - manual advance)
   socket.on('nextQuestion', ({ code }) => {
     const game = games.get(code);
     if (!game || game.host !== socket.id) return;
 
-    const currentQ = game.questions[game.currentQuestion];
-    
-    // Send results with explanation
-    const results = game.players.map(p => {
-      const playerAnswer = p.answers[game.currentQuestion];
-      return {
-        playerId: p.id,
-        playerName: p.name,
-        answer: playerAnswer?.answer,
-        correct: playerAnswer?.correct,
-        points: playerAnswer?.points || 0,
-        responseTime: playerAnswer?.responseTime || 0,
-        score: p.score
-      };
-    });
-
-    io.to(code).emit('questionResults', {
-      correctAnswer: currentQ.correctAnswer,
-      explanation: currentQ.explanation,
-      results
-    });
-
-    // Wait 5 seconds, then send next question or end game
-    setTimeout(() => {
-      game.currentQuestion++;
-
-      if (game.currentQuestion >= game.questions.length) {
-        // Game over
-        const finalScores = game.players
-          .map(p => ({ name: p.name, score: p.score }))
-          .sort((a, b) => b.score - a.score);
-
-        io.to(code).emit('gameEnded', { scores: finalScores });
-        console.log(`🏁 Game ${code} ended`);
-      } else {
-        // Next question
-        game.questionStartTime = Date.now();
-        const question = {
-          text: game.questions[game.currentQuestion].text,
-          options: game.questions[game.currentQuestion].options,
-          correctAnswer: game.questions[game.currentQuestion].correctAnswer,
-          index: game.currentQuestion,
-          total: game.questions.length
-        };
-
-        io.to(code).emit('newQuestion', { question });
-        console.log(`➡️ Game ${code} - Question ${game.currentQuestion + 1} sent`);
-      }
-    }, 5000);
+    // Host manually advancing - this is handled by auto-timer now
+    // But we keep this for backwards compatibility
+    console.log(`⏭️ Host manually advancing game ${code}`);
   });
 
   // Import questions
@@ -249,6 +330,13 @@ io.on('connection', (socket) => {
       if (game.host === socket.id) {
         io.to(code).emit('hostLeft');
         games.delete(code);
+        
+        // Clear timer
+        if (questionTimers.has(code)) {
+          clearTimeout(questionTimers.get(code));
+          questionTimers.delete(code);
+        }
+        
         console.log(`🗑️ Game ${code} deleted (host left)`);
       }
     });
