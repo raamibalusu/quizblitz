@@ -711,7 +711,7 @@ function ResultsScreen({ game, results }) {
             <Brain size={20} />
             Explanation
           </h3>
-          <p style={{ lineHeight: '1.6', opacity: 0.9' }}>
+          <p style={{ lineHeight: '1.6', opacity: 0.9 }}>
             {results.explanation}
           </p>
         </div>
