@@ -4,185 +4,185 @@
         "text": "What is the powerhouse of the cell?",
         "options": ["Nucleus", "Mitochondria", "Ribosome", "Chloroplast"],
         "correctAnswer": 1,
-        "explanation": "Mitochondria generate most of the cell's ATP through cellular respiration."
+        "explanation": "Mitochondria produce ATP through cellular respiration, providing energy for the cell. They're often called the 'powerhouse' because they generate most of the cell's supply of chemical energy."
       },
       {
-        "text": "What process do plants use to make food?",
+        "text": "What is the process by which plants make their own food?",
         "options": ["Respiration", "Photosynthesis", "Digestion", "Fermentation"],
         "correctAnswer": 1,
-        "explanation": "Photosynthesis converts light energy into chemical energy stored in glucose."
+        "explanation": "Photosynthesis is the process where plants use sunlight, water, and carbon dioxide to create oxygen and glucose. This happens in the chloroplasts."
       },
       {
         "text": "What is DNA short for?",
-        "options": ["Deoxyribonucleic Acid", "Dinitrogen Acidic", "Dual Nuclear Acid", "Dynamic Nucleotide Array"],
+        "options": ["Deoxyribonucleic Acid", "Dinitrogen Oxide", "Dextrose Nucleic Acid", "Digital Network Access"],
         "correctAnswer": 0,
-        "explanation": "DNA stands for Deoxyribonucleic Acid, the molecule that carries genetic information."
-      },
-      {
-        "text": "How many chambers does a human heart have?",
-        "options": ["2", "3", "4", "5"],
-        "correctAnswer": 2,
-        "explanation": "The human heart has 4 chambers: two atria and two ventricles."
-      },
-      {
-        "text": "What is the largest organ in the human body?",
-        "options": ["Heart", "Liver", "Skin", "Brain"],
-        "correctAnswer": 2,
-        "explanation": "The skin is the largest organ, covering the entire body surface."
-      },
-      {
-        "text": "What type of blood cells fight infections?",
-        "options": ["Red blood cells", "White blood cells", "Platelets", "Plasma cells"],
-        "correctAnswer": 1,
-        "explanation": "White blood cells (leukocytes) are the immune system's primary defense."
-      },
-      {
-        "text": "What is the basic unit of life?",
-        "options": ["Atom", "Molecule", "Cell", "Tissue"],
-        "correctAnswer": 2,
-        "explanation": "The cell is the smallest unit that can perform all life processes."
-      },
-      {
-        "text": "What gas do plants absorb from the atmosphere?",
-        "options": ["Oxygen", "Nitrogen", "Carbon Dioxide", "Hydrogen"],
-        "correctAnswer": 2,
-        "explanation": "Plants absorb CO2 during photosynthesis to produce glucose and oxygen."
+        "explanation": "DNA stands for Deoxyribonucleic Acid. It carries the genetic instructions used in the growth, development, and reproduction of all living organisms."
       },
       {
         "text": "How many bones are in the adult human body?",
         "options": ["186", "206", "226", "246"],
         "correctAnswer": 1,
-        "explanation": "Adults have 206 bones, though babies are born with about 270 that fuse over time."
+        "explanation": "An adult human has 206 bones. Babies are born with about 270 bones, but many fuse together as they grow."
       },
       {
-        "text": "What is the scientific study of plants called?",
-        "options": ["Zoology", "Botany", "Ecology", "Mycology"],
+        "text": "What is the largest organ in the human body?",
+        "options": ["Liver", "Brain", "Skin", "Heart"],
+        "correctAnswer": 2,
+        "explanation": "The skin is the largest organ, covering the entire body. It protects internal organs, regulates temperature, and provides sensory information."
+      },
+      {
+        "text": "What type of blood cells fight infection?",
+        "options": ["Red blood cells", "White blood cells", "Platelets", "Plasma"],
         "correctAnswer": 1,
-        "explanation": "Botany is the branch of biology that studies plants."
+        "explanation": "White blood cells (leukocytes) are part of the immune system and help fight infections and diseases by attacking bacteria, viruses, and other pathogens."
+      },
+      {
+        "text": "What is the smallest unit of life?",
+        "options": ["Atom", "Molecule", "Cell", "Organ"],
+        "correctAnswer": 2,
+        "explanation": "The cell is the smallest unit of life that can function independently. All living organisms are made of one or more cells."
+      },
+      {
+        "text": "Which organ pumps blood throughout the body?",
+        "options": ["Lungs", "Liver", "Heart", "Kidneys"],
+        "correctAnswer": 2,
+        "explanation": "The heart is a muscular organ that pumps blood through the circulatory system, delivering oxygen and nutrients throughout the body."
+      },
+      {
+        "text": "What gas do humans breathe out?",
+        "options": ["Oxygen", "Nitrogen", "Carbon Dioxide", "Hydrogen"],
+        "correctAnswer": 2,
+        "explanation": "Humans breathe out carbon dioxide (CO₂), a waste product of cellular respiration. We breathe in oxygen and exhale CO₂."
+      },
+      {
+        "text": "What is the study of living organisms called?",
+        "options": ["Chemistry", "Biology", "Physics", "Geology"],
+        "correctAnswer": 1,
+        "explanation": "Biology is the scientific study of life and living organisms, including their structure, function, growth, evolution, and distribution."
       }
     ],
     "History of AI": [
       {
-        "text": "Who coined the term 'Artificial Intelligence'?",
-        "options": ["Alan Turing", "John McCarthy", "Marvin Minsky", "Herbert Simon"],
+        "text": "Who is considered the father of Artificial Intelligence?",
+        "options": ["Alan Turing", "John McCarthy", "Marvin Minsky", "Claude Shannon"],
         "correctAnswer": 1,
-        "explanation": "John McCarthy coined the term at the 1956 Dartmouth Conference."
+        "explanation": "John McCarthy coined the term 'Artificial Intelligence' in 1956 at the Dartmouth Conference, which is considered the birth of AI as a field."
       },
       {
-        "text": "What was the first AI program?",
-        "options": ["ELIZA", "Logic Theorist", "Shakey", "SHRDLU"],
+        "text": "In what year was the term 'Artificial Intelligence' first coined?",
+        "options": ["1950", "1956", "1960", "1965"],
         "correctAnswer": 1,
-        "explanation": "Logic Theorist (1956) proved mathematical theorems and is considered the first AI program."
+        "explanation": "The term was coined by John McCarthy in 1956 during the Dartmouth Conference, the first academic conference devoted to AI."
       },
       {
-        "text": "In what year was the Turing Test proposed?",
-        "options": ["1936", "1950", "1956", "1969"],
+        "text": "What was the name of the first AI program?",
+        "options": ["ELIZA", "Logic Theorist", "SHRDLU", "Deep Blue"],
         "correctAnswer": 1,
-        "explanation": "Alan Turing proposed the test in 1950 to measure machine intelligence."
+        "explanation": "Logic Theorist, created in 1956 by Allen Newell and Herbert Simon, was the first AI program. It could prove mathematical theorems."
       },
       {
-        "text": "Which AI defeated world chess champion Garry Kasparov?",
-        "options": ["Deep Blue", "AlphaGo", "Watson", "Stockfish"],
-        "correctAnswer": 0,
-        "explanation": "IBM's Deep Blue defeated Kasparov in 1997 in a historic match."
+        "text": "Which IBM computer defeated chess champion Garry Kasparov in 1997?",
+        "options": ["Watson", "Deep Blue", "Summit", "Blue Gene"],
+        "correctAnswer": 1,
+        "explanation": "Deep Blue defeated world chess champion Garry Kasparov in 1997, marking a milestone in AI's ability to compete with humans in strategic thinking."
+      },
+      {
+        "text": "What is the Turing Test designed to evaluate?",
+        "options": ["Computer speed", "Machine intelligence", "Programming skills", "Data storage"],
+        "correctAnswer": 1,
+        "explanation": "The Turing Test, proposed by Alan Turing in 1950, evaluates a machine's ability to exhibit intelligent behavior indistinguishable from a human."
+      },
+      {
+        "text": "Which AI system won on Jeopardy! in 2011?",
+        "options": ["Deep Blue", "AlphaGo", "Watson", "Siri"],
+        "correctAnswer": 2,
+        "explanation": "IBM's Watson defeated Jeopardy! champions Brad Rutter and Ken Jennings in 2011, demonstrating advanced natural language processing."
       },
       {
         "text": "What decade is known as the 'AI Winter'?",
         "options": ["1960s", "1970s", "1980s", "1990s"],
         "correctAnswer": 2,
-        "explanation": "The 1980s saw reduced funding and interest in AI research."
+        "explanation": "The 1980s experienced an 'AI Winter' - a period of reduced funding and interest in AI due to unmet expectations and limitations of early AI systems."
       },
       {
-        "text": "What is ELIZA?",
-        "options": ["A robot", "A chatbot", "A chess engine", "A neural network"],
+        "text": "Which game did Google's AlphaGo master?",
+        "options": ["Chess", "Go", "Poker", "Backgammon"],
         "correctAnswer": 1,
-        "explanation": "ELIZA (1966) was an early natural language processing program simulating conversation."
+        "explanation": "AlphaGo defeated world champion Lee Sedol in Go in 2016, a game considered much more complex than chess due to its vast number of possible moves."
       },
       {
-        "text": "Who developed AlphaGo?",
-        "options": ["IBM", "Google DeepMind", "OpenAI", "Microsoft"],
+        "text": "What does GPT stand for in ChatGPT?",
+        "options": ["General Purpose Technology", "Generative Pre-trained Transformer", "Global Processing Tool", "Guided Prompt Technology"],
         "correctAnswer": 1,
-        "explanation": "Google DeepMind created AlphaGo, which beat the world Go champion in 2016."
+        "explanation": "GPT stands for Generative Pre-trained Transformer, referring to the neural network architecture that generates human-like text."
       },
       {
-        "text": "What does GPT stand for?",
-        "options": ["General Purpose Technology", "Generative Pre-trained Transformer", "Global Processing Tool", "Graphical Programming Terminal"],
-        "correctAnswer": 1,
-        "explanation": "GPT stands for Generative Pre-trained Transformer, a type of large language model."
-      },
-      {
-        "text": "Which conference is considered the birthplace of AI?",
-        "options": ["MIT Symposium", "Dartmouth Conference", "Stanford Summit", "Berkeley Forum"],
-        "correctAnswer": 1,
-        "explanation": "The 1956 Dartmouth Conference brought together pioneers who founded AI as a field."
-      },
-      {
-        "text": "What year was the first neural network created?",
-        "options": ["1943", "1958", "1969", "1980"],
+        "text": "Who developed the concept of neural networks?",
+        "options": ["Warren McCulloch and Walter Pitts", "John von Neumann", "Alan Turing", "Claude Shannon"],
         "correctAnswer": 0,
-        "explanation": "McCulloch and Pitts created the first mathematical model of a neural network in 1943."
+        "explanation": "Warren McCulloch and Walter Pitts created the first mathematical model of neural networks in 1943, laying the foundation for modern deep learning."
       }
     ],
     "World Geography": [
       {
-        "text": "What is the largest ocean on Earth?",
-        "options": ["Atlantic Ocean", "Indian Ocean", "Arctic Ocean", "Pacific Ocean"],
+        "text": "What is the largest country by land area?",
+        "options": ["Canada", "China", "United States", "Russia"],
         "correctAnswer": 3,
-        "explanation": "The Pacific Ocean covers about 63 million square miles."
-      },
-      {
-        "text": "Which country has the most time zones?",
-        "options": ["USA", "Russia", "France", "China"],
-        "correctAnswer": 2,
-        "explanation": "France has 12 time zones due to its overseas territories."
-      },
-      {
-        "text": "What is the capital of Australia?",
-        "options": ["Sydney", "Melbourne", "Canberra", "Brisbane"],
-        "correctAnswer": 2,
-        "explanation": "Canberra was chosen as a compromise between Sydney and Melbourne."
+        "explanation": "Russia is the largest country by land area, covering approximately 17.1 million square kilometers (6.6 million square miles)."
       },
       {
         "text": "Which river is the longest in the world?",
         "options": ["Amazon", "Nile", "Yangtze", "Mississippi"],
         "correctAnswer": 1,
-        "explanation": "The Nile River is approximately 4,135 miles long."
+        "explanation": "The Nile River is generally considered the longest river at about 6,650 km (4,130 miles), flowing through northeastern Africa."
+      },
+      {
+        "text": "What is the capital of Australia?",
+        "options": ["Sydney", "Melbourne", "Canberra", "Brisbane"],
+        "correctAnswer": 2,
+        "explanation": "Canberra is the capital of Australia. It was chosen as a compromise between Sydney and Melbourne, the two largest cities."
+      },
+      {
+        "text": "How many continents are there?",
+        "options": ["5", "6", "7", "8"],
+        "correctAnswer": 2,
+        "explanation": "There are 7 continents: Africa, Antarctica, Asia, Europe, North America, Australia (Oceania), and South America."
+      },
+      {
+        "text": "Which desert is the largest hot desert in the world?",
+        "options": ["Gobi", "Kalahari", "Sahara", "Arabian"],
+        "correctAnswer": 2,
+        "explanation": "The Sahara Desert in North Africa is the largest hot desert, covering about 9 million square kilometers (3.6 million square miles)."
       },
       {
         "text": "What is the smallest country in the world?",
         "options": ["Monaco", "Vatican City", "San Marino", "Liechtenstein"],
         "correctAnswer": 1,
-        "explanation": "Vatican City is only 0.17 square miles in area."
+        "explanation": "Vatican City is the smallest country, with an area of only 0.44 square kilometers (0.17 square miles), located within Rome, Italy."
       },
       {
-        "text": "Which desert is the largest hot desert?",
-        "options": ["Gobi", "Kalahari", "Sahara", "Arabian"],
+        "text": "Which mountain range separates Europe from Asia?",
+        "options": ["Himalayas", "Alps", "Ural Mountains", "Andes"],
         "correctAnswer": 2,
-        "explanation": "The Sahara Desert covers about 3.6 million square miles in North Africa."
+        "explanation": "The Ural Mountains form a natural boundary between Europe and Asia, stretching about 2,500 km from the Arctic Ocean to Kazakhstan."
       },
       {
-        "text": "What is the tallest mountain in the world?",
-        "options": ["K2", "Kangchenjunga", "Mount Everest", "Lhotse"],
-        "correctAnswer": 2,
-        "explanation": "Mount Everest stands at 29,032 feet (8,849 meters) above sea level."
-      },
-      {
-        "text": "Which continent has the most countries?",
-        "options": ["Asia", "Europe", "Africa", "South America"],
-        "correctAnswer": 2,
-        "explanation": "Africa has 54 recognized countries, the most of any continent."
-      },
-      {
-        "text": "What is the largest island in the world?",
-        "options": ["New Guinea", "Borneo", "Madagascar", "Greenland"],
+        "text": "What is the deepest ocean in the world?",
+        "options": ["Atlantic", "Indian", "Arctic", "Pacific"],
         "correctAnswer": 3,
-        "explanation": "Greenland covers about 836,000 square miles."
+        "explanation": "The Pacific Ocean is the deepest, with the Mariana Trench reaching a depth of about 11,000 meters (36,000 feet) at Challenger Deep."
       },
       {
-        "text": "Which two countries share the longest border?",
-        "options": ["USA-Mexico", "China-Russia", "Canada-USA", "Brazil-Argentina"],
+        "text": "Which country has the most natural lakes?",
+        "options": ["United States", "Russia", "Canada", "Finland"],
         "correctAnswer": 2,
-        "explanation": "The Canada-USA border is 5,525 miles long, the longest in the world."
+        "explanation": "Canada has more natural lakes than any other country, with an estimated 879,800 lakes covering about 9% of its land area."
+      },
+      {
+        "text": "What is the highest waterfall in the world?",
+        "options": ["Niagara Falls", "Victoria Falls", "Angel Falls", "Iguazu Falls"],
+        "correctAnswer": 2,
+        "explanation": "Angel Falls in Venezuela is the world's highest uninterrupted waterfall, with a height of 979 meters (3,212 feet)."
       }
     ],
     "World History": [
@@ -190,61 +190,62 @@
         "text": "In what year did World War II end?",
         "options": ["1943", "1944", "1945", "1946"],
         "correctAnswer": 2,
-        "explanation": "WWII ended in 1945 with Japan's surrender in September."
+        "explanation": "World War II ended in 1945, with Germany surrendering in May and Japan surrendering in September after the atomic bombings."
       },
       {
-        "text": "Who was the first President of the United States?",
-        "options": ["Thomas Jefferson", "John Adams", "George Washington", "Benjamin Franklin"],
-        "correctAnswer": 2,
-        "explanation": "George Washington served as president from 1789 to 1797."
-      },
-      {
-        "text": "What year did the Berlin Wall fall?",
-        "options": ["1987", "1988", "1989", "1990"],
-        "correctAnswer": 2,
-        "explanation": "The Berlin Wall fell on November 9, 1989, ending the Cold War division."
-      },
-      {
-        "text": "Which empire built Machu Picchu?",
-        "options": ["Aztec", "Maya", "Inca", "Olmec"],
-        "correctAnswer": 2,
-        "explanation": "The Inca Empire built Machu Picchu in the 15th century in Peru."
+        "text": "Who was the first Emperor of Rome?",
+        "options": ["Julius Caesar", "Augustus", "Nero", "Caligula"],
+        "correctAnswer": 1,
+        "explanation": "Augustus (originally named Octavian) became the first Roman Emperor in 27 BCE, marking the end of the Roman Republic and the start of the Roman Empire."
       },
       {
         "text": "What year did Christopher Columbus reach the Americas?",
-        "options": ["1482", "1492", "1502", "1512"],
+        "options": ["1492", "1500", "1488", "1501"],
+        "correctAnswer": 0,
+        "explanation": "Christopher Columbus reached the Americas in 1492, landing in the Bahamas on October 12, marking the beginning of European exploration of the continent."
+      },
+      {
+        "text": "Which ancient wonder is the only one still standing?",
+        "options": ["Hanging Gardens", "Colossus of Rhodes", "Great Pyramid of Giza", "Lighthouse of Alexandria"],
+        "correctAnswer": 2,
+        "explanation": "The Great Pyramid of Giza in Egypt is the only remaining ancient wonder of the world, built around 2560 BCE as a tomb for Pharaoh Khufu."
+      },
+      {
+        "text": "Who painted the Mona Lisa?",
+        "options": ["Michelangelo", "Raphael", "Leonardo da Vinci", "Donatello"],
+        "correctAnswer": 2,
+        "explanation": "Leonardo da Vinci painted the Mona Lisa between 1503-1519. It's now housed in the Louvre Museum in Paris and is one of the most famous paintings in the world."
+      },
+      {
+        "text": "What was the Berlin Wall's primary purpose?",
+        "options": ["Defense", "Art", "Separate East and West Berlin", "Border control"],
+        "correctAnswer": 2,
+        "explanation": "Built in 1961, the Berlin Wall separated communist East Berlin from democratic West Berlin until its fall in 1989, symbolizing the Cold War division."
+      },
+      {
+        "text": "Who was the first person to walk on the moon?",
+        "options": ["Buzz Aldrin", "Neil Armstrong", "Yuri Gagarin", "John Glenn"],
         "correctAnswer": 1,
-        "explanation": "Columbus landed in the Bahamas on October 12, 1492."
+        "explanation": "Neil Armstrong became the first human to walk on the moon on July 20, 1969, during NASA's Apollo 11 mission, famously saying 'That's one small step for man, one giant leap for mankind.'"
       },
       {
-        "text": "Who wrote the Declaration of Independence?",
-        "options": ["George Washington", "Benjamin Franklin", "Thomas Jefferson", "John Adams"],
+        "text": "Which empire was ruled by Genghis Khan?",
+        "options": ["Roman", "Ottoman", "Mongol", "Persian"],
         "correctAnswer": 2,
-        "explanation": "Thomas Jefferson was the primary author of the 1776 Declaration."
-      },
-      {
-        "text": "What ancient wonder is still standing?",
-        "options": ["Colossus of Rhodes", "Hanging Gardens", "Great Pyramid of Giza", "Lighthouse of Alexandria"],
-        "correctAnswer": 2,
-        "explanation": "The Great Pyramid is the only surviving ancient wonder."
-      },
-      {
-        "text": "In what year did the Roman Empire fall?",
-        "options": ["376 AD", "410 AD", "476 AD", "500 AD"],
-        "correctAnswer": 2,
-        "explanation": "The Western Roman Empire fell in 476 AD when Romulus Augustus was deposed."
-      },
-      {
-        "text": "Who was the first person to circumnavigate the globe?",
-        "options": ["Christopher Columbus", "Vasco da Gama", "Ferdinand Magellan", "Francis Drake"],
-        "correctAnswer": 2,
-        "explanation": "Magellan's expedition (1519-1522) completed the first circumnavigation, though he died en route."
+        "explanation": "Genghis Khan founded and ruled the Mongol Empire in the early 13th century, which became the largest contiguous land empire in history."
       },
       {
         "text": "What year did the French Revolution begin?",
         "options": ["1776", "1789", "1799", "1804"],
         "correctAnswer": 1,
-        "explanation": "The French Revolution began in 1789 with the storming of the Bastille."
+        "explanation": "The French Revolution began in 1789 with the storming of the Bastille on July 14, leading to the overthrow of the monarchy and major social reforms."
+      },
+      {
+        "text": "Who wrote the Declaration of Independence?",
+        "options": ["George Washington", "Benjamin Franklin", "Thomas Jefferson", "John Adams"],
+        "correctAnswer": 2,
+        "explanation": "Thomas Jefferson was the primary author of the Declaration of Independence, adopted on July 4, 1776, declaring the thirteen American colonies independent from British rule."
       }
     ]
-  }  
+  }
+  

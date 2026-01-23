@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import io from 'socket.io-client';
-import { Trophy, Users, Zap, Brain } from 'lucide-react';
+import { Trophy, Users, Zap, Brain, Clock, CheckCircle, XCircle } from 'lucide-react';
 
 const socket = io('https://quizblitz-server.onrender.com');
 
@@ -23,89 +23,247 @@ function App() {
     });
 
     socket.on('playerJoined', (data) => {
-      setGame(data.game);
+      setGame(prev => ({ ...prev, players: data.players }));
     });
 
-    socket.on('newQuestion', () => {
+    socket.on('gameStarted', () => {
       setPage('game');
     });
 
-    socket.on('gameEnded', () => {
+    socket.on('newQuestion', (data) => {
+      setGame(prev => ({ ...prev, currentQuestion: data.question }));
+      setPage('game');
+    });
+
+    socket.on('questionResults', (data) => {
+      setGame(prev => ({ 
+        ...prev, 
+        results: data,
+        players: prev.players.map(p => {
+          const result = data.results.find(r => r.playerId === p.id);
+          return result ? { ...p, score: result.score } : p;
+        })
+      }));
+      setPage('results');
+    });
+
+    socket.on('gameEnded', (data) => {
+      setGame(prev => ({ ...prev, finalScores: data.scores }));
+      setPage('leaderboard');
+    });
+
+    socket.on('joinError', (data) => {
+      alert(data.message);
+    });
+
+    socket.on('hostLeft', () => {
+      alert('Host left the game!');
       setPage('home');
+      setGame(null);
+      setGameCode('');
     });
 
     return () => {
       socket.off('gameCreated');
       socket.off('joinedGame');
       socket.off('playerJoined');
+      socket.off('gameStarted');
       socket.off('newQuestion');
+      socket.off('questionResults');
       socket.off('gameEnded');
+      socket.off('joinError');
+      socket.off('hostLeft');
     };
   }, []);
 
-  return (
-    <div className="container">
-      {page === 'home' && <HomePage setPage={setPage} />}
-      {page === 'create' && <CreateGame setPage={setPage} />}
-      {page === 'join' && <JoinGame setPage={setPage} />}
-      {page === 'import' && <ImportQuestions setPage={setPage} />}
-      {page === 'lobby' && <Lobby game={game} gameCode={gameCode} />}
-      {page === 'game' && <GamePlay gameCode={gameCode} />}
-    </div>
-  );
+  if (page === 'home') return <HomePage setPage={setPage} />;
+  if (page === 'create') return <CreateGame setPage={setPage} />;
+  if (page === 'join') return <JoinGame setPage={setPage} />;
+  if (page === 'import') return <ImportQuestions setPage={setPage} />;
+  if (page === 'lobby') return <Lobby game={game} gameCode={gameCode} setPage={setPage} />;
+  if (page === 'game') return <GamePlay game={game} />;
+  if (page === 'results') return <ResultsScreen game={game} />;
+  if (page === 'leaderboard') return <Leaderboard game={game} setPage={setPage} />;
+
+  return null;
 }
 
 function HomePage({ setPage }) {
   return (
-    <div className="card">
-      <h1 className="title">🎮 QuizBlitz</h1>
-      <p style={{ textAlign: 'center', fontSize: '1.8rem', color: '#666', marginBottom: '40px' }}>
-        Real-time quiz competition with AI-powered questions
-      </p>
-      
-      <div style={{ display: 'flex', gap: '20px', marginBottom: '40px' }}>
-        <button className="btn btn-primary" onClick={() => setPage('create')}>
-          🎯 Create Game
-        </button>
-        <button className="btn btn-secondary" onClick={() => setPage('join')}>
-          🚀 Join Game
-        </button>
-      </div>
-
-      <button 
-        className="btn" 
-        onClick={() => setPage('import')}
-        style={{ 
-          background: '#10b981', 
-          color: 'white',
-          width: '100%',
-          marginBottom: '40px'
-        }}
-      >
-        📚 Import Custom Questions
-      </button>
-
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '20px' }}>
-        <FeatureCard icon={<Zap />} title="Speed Scoring" desc="Answer faster, earn more points" />
-        <FeatureCard icon={<Users />} title="Team Mode" desc="Compete in teams or solo" />
-        <FeatureCard icon={<Trophy />} title="Live Leaderboard" desc="Track rankings in real-time" />
-        <FeatureCard icon={<Brain />} title="Smart Questions" desc="Multiple topics & difficulty" />
+    <div className="container">
+      <div className="card">
+        <div className="icon-large">
+          <Zap size={64} />
+        </div>
+        <h1 className="title">QuizBlitz</h1>
+        <p style={{ textAlign: 'center', opacity: 0.9, marginBottom: '2rem' }}>
+          Real-time multiplayer trivia • Speed-based scoring
+        </p>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', width: '100%' }}>
+          <button className="btn btn-primary" onClick={() => setPage('create')}>
+            Create Game
+          </button>
+          <button className="btn btn-secondary" onClick={() => setPage('join')}>
+            Join Game
+          </button>
+          <button className="btn btn-secondary" onClick={() => setPage('import')}>
+            Import Custom Questions
+          </button>
+        </div>
       </div>
     </div>
   );
 }
 
-function FeatureCard({ icon, title, desc }) {
+function CreateGame({ setPage }) {
+  const [playerName, setPlayerName] = useState('');
+  const [topic, setTopic] = useState('');
+  const [topics, setTopics] = useState([]);
+  const [mode, setMode] = useState('classic');
+  const [numQuestions, setNumQuestions] = useState(5);
+
+  useEffect(() => {
+    socket.emit('getTopics');
+    socket.on('topics', (data) => {
+      setTopics(data);
+      if (data.length > 0) setTopic(data[0]);
+    });
+
+    return () => socket.off('topics');
+  }, []);
+
+  const handleCreate = () => {
+    if (!playerName.trim()) {
+      alert('Please enter your name!');
+      return;
+    }
+    socket.emit('createGame', { playerName, topic, mode, numQuestions });
+  };
+
   return (
-    <div style={{ 
-      background: '#f3f4f6', 
-      padding: '30px', 
-      borderRadius: '12px',
-      textAlign: 'center'
-    }}>
-      <div style={{ fontSize: '3rem', marginBottom: '15px' }}>{icon}</div>
-      <h3 style={{ fontSize: '1.8rem', marginBottom: '10px' }}>{title}</h3>
-      <p style={{ color: '#666', fontSize: '1.3rem' }}>{desc}</p>
+    <div className="container">
+      <div className="card">
+        <h2 className="title">Create Game</h2>
+
+        <div style={{ width: '100%' }}>
+          <label className="label">Your Name</label>
+          <input
+            type="text"
+            className="input"
+            value={playerName}
+            onChange={(e) => setPlayerName(e.target.value)}
+            placeholder="Enter your name"
+            maxLength={20}
+          />
+        </div>
+
+        <div style={{ width: '100%' }}>
+          <label className="label">Topic</label>
+          <select className="input" value={topic} onChange={(e) => setTopic(e.target.value)}>
+            {topics.map(t => (
+              <option key={t} value={t}>{t}</option>
+            ))}
+          </select>
+        </div>
+
+        <div style={{ width: '100%' }}>
+          <label className="label">Game Mode</label>
+          <div style={{ display: 'flex', gap: '0.5rem' }}>
+            <button
+              className={`mode-btn ${mode === 'classic' ? 'active' : ''}`}
+              onClick={() => setMode('classic')}
+            >
+              Classic
+            </button>
+            <button
+              className={`mode-btn ${mode === 'speed' ? 'active' : ''}`}
+              onClick={() => setMode('speed')}
+            >
+              Speed Round
+            </button>
+          </div>
+        </div>
+
+        <div style={{ width: '100%' }}>
+          <label className="label">Number of Questions: {numQuestions}</label>
+          <input
+            type="range"
+            min="3"
+            max="10"
+            value={numQuestions}
+            onChange={(e) => setNumQuestions(parseInt(e.target.value))}
+            style={{ width: '100%' }}
+          />
+        </div>
+
+        <div style={{ display: 'flex', gap: '1rem', width: '100%' }}>
+          <button className="btn btn-secondary" onClick={() => setPage('home')}>
+            Back
+          </button>
+          <button className="btn btn-primary" onClick={handleCreate}>
+            Create Game
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function JoinGame({ setPage }) {
+  const [playerName, setPlayerName] = useState('');
+  const [code, setCode] = useState('');
+
+  const handleJoin = () => {
+    if (!playerName.trim()) {
+      alert('Please enter your name!');
+      return;
+    }
+    if (code.length !== 5) {
+      alert('Game code must be 5 digits!');
+      return;
+    }
+    socket.emit('joinGame', { code, playerName });
+  };
+
+  return (
+    <div className="container">
+      <div className="card">
+        <h2 className="title">Join Game</h2>
+
+        <div style={{ width: '100%' }}>
+          <label className="label">Your Name</label>
+          <input
+            type="text"
+            className="input"
+            value={playerName}
+            onChange={(e) => setPlayerName(e.target.value)}
+            placeholder="Enter your name"
+            maxLength={20}
+          />
+        </div>
+
+        <div style={{ width: '100%' }}>
+          <label className="label">Game Code</label>
+          <input
+            type="text"
+            className="input"
+            value={code}
+            onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+            placeholder="12345"
+            maxLength={5}
+            style={{ fontSize: '2rem', textAlign: 'center', letterSpacing: '0.5rem' }}
+          />
+        </div>
+
+        <div style={{ display: 'flex', gap: '1rem', width: '100%' }}>
+          <button className="btn btn-secondary" onClick={() => setPage('home')}>
+            Back
+          </button>
+          <button className="btn btn-primary" onClick={handleJoin}>
+            Join Game
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
@@ -117,24 +275,24 @@ function ImportQuestions({ setPage }) {
   const [importing, setImporting] = useState(false);
 
   useEffect(() => {
-    const newQuestions = Array(numQuestions).fill(null).map(() => ({
+    const initialQuestions = Array.from({ length: numQuestions }, () => ({
       text: '',
       options: ['', '', '', ''],
       correctAnswer: 0,
       explanation: ''
     }));
-    setQuestions(newQuestions);
+    setQuestions(initialQuestions);
   }, [numQuestions]);
 
   useEffect(() => {
     socket.on('importSuccess', (data) => {
       alert(`✅ Successfully imported ${data.count} questions for topic: ${data.topic}`);
-      setImporting(false);
       setPage('home');
+      setImporting(false);
     });
 
-    socket.on('importError', (error) => {
-      alert(`❌ Error: ${error}`);
+    socket.on('importError', (data) => {
+      alert(`❌ Error: ${data.message}`);
       setImporting(false);
     });
 
@@ -146,7 +304,7 @@ function ImportQuestions({ setPage }) {
 
   const updateQuestion = (index, field, value) => {
     const updated = [...questions];
-    updated[index][field] = value;
+    updated[index] = { ...updated[index], [field]: value };
     setQuestions(updated);
   };
 
@@ -158,18 +316,18 @@ function ImportQuestions({ setPage }) {
 
   const handleImport = () => {
     if (!topic.trim()) {
-      alert('Please enter a topic name');
+      alert('Please enter a topic name!');
       return;
     }
 
-    const invalid = questions.some(q => 
-      !q.text.trim() || 
+    const invalid = questions.some(q =>
+      !q.text.trim() ||
       q.options.some(o => !o.trim()) ||
       !q.explanation.trim()
     );
 
     if (invalid) {
-      alert('Please fill out all questions, answers, and explanations');
+      alert('Please fill out all questions, options, and explanations!');
       return;
     }
 
@@ -178,530 +336,427 @@ function ImportQuestions({ setPage }) {
   };
 
   return (
-    <div className="card" style={{ display: 'flex', flexDirection: 'column', padding: '40px' }}>
-      <h1 className="title" style={{ marginBottom: '30px' }}>📚 Import Questions</h1>
-      
-      <div style={{ marginBottom: '25px' }}>
-        <label className="label">Topic Name *</label>
-        <input
-          className="input"
-          type="text"
-          placeholder="e.g., Space Exploration"
-          value={topic}
-          onChange={(e) => setTopic(e.target.value)}
-        />
-      </div>
+    <div className="container">
+      <div className="card" style={{ maxWidth: '800px' }}>
+        <h2 className="title">Import Questions</h2>
 
-      <div style={{ marginBottom: '25px' }}>
-        <label className="label">Number of Questions (1-20)</label>
-        <input
-          className="input"
-          type="number"
-          min="1"
-          max="20"
-          value={numQuestions}
-          onChange={(e) => setNumQuestions(Math.min(20, Math.max(1, parseInt(e.target.value) || 5)))}
-        />
-      </div>
-
-      <div style={{ 
-        flexGrow: 1,
-        minHeight: '60vh',
-        maxHeight: '65vh',
-        overflowY: 'auto', 
-        marginBottom: '25px',
-        padding: '30px',
-        background: '#f3f4f6',
-        borderRadius: '16px'
-      }}>
-        {questions.map((q, qIdx) => (
-          <div key={qIdx} style={{ 
-            background: 'white', 
-            padding: '40px', 
-            borderRadius: '16px',
-            marginBottom: '35px',
-            boxShadow: '0 2px 12px rgba(0,0,0,0.1)'
-          }}>
-            <h3 style={{ marginBottom: '25px', color: '#667eea', fontSize: '2.5rem', fontWeight: 'bold' }}>
-              Question #{qIdx + 1}
-            </h3>
-            
-            <label className="label" style={{ fontSize: '1.8rem' }}>Question Text *</label>
-            <input
-              className="input"
-              type="text"
-              placeholder="Enter your question"
-              value={q.text}
-              onChange={(e) => updateQuestion(qIdx, 'text', e.target.value)}
-              style={{ marginBottom: '25px', fontSize: '1.6rem', padding: '20px' }}
-            />
-
-            <label className="label" style={{ fontSize: '1.8rem' }}>Answer Choices *</label>
-            {q.options.map((opt, oIdx) => (
-              <div key={oIdx} style={{ display: 'flex', gap: '20px', marginBottom: '20px', alignItems: 'center' }}>
-                <span style={{ 
-                  minWidth: '60px',
-                  height: '70px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  background: oIdx === q.correctAnswer ? '#10b981' : '#e5e7eb',
-                  color: oIdx === q.correctAnswer ? 'white' : '#666',
-                  borderRadius: '12px',
-                  fontWeight: 'bold',
-                  fontSize: '2rem'
-                }}>
-                  {String.fromCharCode(65 + oIdx)}
-                </span>
-                <input
-                  className="input"
-                  type="text"
-                  placeholder={`Answer ${String.fromCharCode(65 + oIdx)}`}
-                  value={opt}
-                  onChange={(e) => updateOption(qIdx, oIdx, e.target.value)}
-                  style={{ flex: 1, fontSize: '1.6rem', padding: '20px' }}
-                />
-              </div>
-            ))}
-
-            <label className="label" style={{ marginTop: '25px', fontSize: '1.8rem' }}>Correct Answer *</label>
-            <select
-              className="input"
-              value={q.correctAnswer}
-              onChange={(e) => updateQuestion(qIdx, 'correctAnswer', parseInt(e.target.value))}
-              style={{ marginBottom: '25px', fontSize: '1.6rem', padding: '20px' }}
-            >
-              {q.options.map((_, idx) => (
-                <option key={idx} value={idx}>
-                  {String.fromCharCode(65 + idx)} - {q.options[idx] || '(empty)'}
-                </option>
-              ))}
-            </select>
-
-            <label className="label" style={{ fontSize: '1.8rem' }}>Explanation *</label>
-            <input
-              className="input"
-              type="text"
-              placeholder="Explain why this answer is correct"
-              value={q.explanation}
-              onChange={(e) => updateQuestion(qIdx, 'explanation', e.target.value)}
-              style={{ fontSize: '1.6rem', padding: '20px' }}
-            />
-          </div>
-        ))}
-      </div>
-
-      <div style={{ display: 'flex', gap: '20px', paddingTop: '10px' }}>
-        <button className="btn btn-secondary" onClick={() => setPage('home')} style={{ fontSize: '1.8rem', padding: '25px 40px' }}>
-          ← Back
-        </button>
-        <button 
-          className="btn btn-primary" 
-          onClick={handleImport}
-          disabled={importing}
-          style={{ flex: 1, fontSize: '1.8rem', padding: '25px 40px' }}
-        >
-          {importing ? '⏳ Importing...' : '✅ Import Questions'}
-        </button>
-      </div>
-    </div>
-  );
-}
-
-function CreateGame({ setPage }) {
-  const [topic, setTopic] = useState('Biology');
-  const [topics, setTopics] = useState([]);
-  const [mode, setMode] = useState('individual');
-  const [playersPerTeam, setPlayersPerTeam] = useState(5);
-
-  useEffect(() => {
-    socket.emit('getTopics');
-    
-    socket.on('topicsList', (topicsList) => {
-      setTopics(topicsList);
-      if (topicsList.length > 0) {
-        setTopic(topicsList[0]);
-      }
-    });
-
-    return () => {
-      socket.off('topicsList');
-    };
-  }, []);
-
-  const handleCreate = () => {
-    socket.emit('createGame', { topic, mode, playersPerTeam });
-  };
-
-  return (
-    <div className="card">
-      <h1 className="title">🎯 Create Game</h1>
-      
-      <div style={{ marginBottom: '30px' }}>
-        <label className="label">Topic</label>
-        <select className="input" value={topic} onChange={(e) => setTopic(e.target.value)}>
-          {topics.map(t => (
-            <option key={t} value={t}>{t}</option>
-          ))}
-        </select>
-      </div>
-
-      <div style={{ marginBottom: '30px' }}>
-        <label className="label">Game Mode</label>
-        <div style={{ display: 'flex', gap: '15px' }}>
-          <button
-            className={mode === 'individual' ? 'mode-btn active' : 'mode-btn'}
-            onClick={() => setMode('individual')}
-          >
-            👤 Individual
-          </button>
-          <button
-            className={mode === 'teams' ? 'mode-btn active' : 'mode-btn'}
-            onClick={() => setMode('teams')}
-          >
-            👥 Teams
-          </button>
-        </div>
-      </div>
-
-      {mode === 'teams' && (
-        <div style={{ marginBottom: '30px' }}>
-          <label className="label">Players per Team (2-10)</label>
+        <div style={{ width: '100%' }}>
+          <label className="label">Topic Name</label>
           <input
+            type="text"
             className="input"
-            type="number"
-            min="2"
-            max="10"
-            value={playersPerTeam}
-            onChange={(e) => setPlayersPerTeam(parseInt(e.target.value))}
+            value={topic}
+            onChange={(e) => setTopic(e.target.value)}
+            placeholder="e.g., Space Exploration"
           />
         </div>
-      )}
 
-      <div style={{ display: 'flex', gap: '15px' }}>
-        <button className="btn btn-secondary" onClick={() => setPage('home')}>
-          ← Back
-        </button>
-        <button className="btn btn-primary" onClick={handleCreate} style={{ flex: 1 }}>
-          Create Game
-        </button>
+        <div style={{ width: '100%' }}>
+          <label className="label">Number of Questions: {numQuestions}</label>
+          <input
+            type="range"
+            min="3"
+            max="15"
+            value={numQuestions}
+            onChange={(e) => setNumQuestions(parseInt(e.target.value))}
+            style={{ width: '100%' }}
+          />
+        </div>
+
+        <div style={{
+          width: '100%',
+          maxHeight: '65vh',
+          overflowY: 'auto',
+          padding: '1rem',
+          background: 'rgba(255,255,255,0.05)',
+          borderRadius: '12px'
+        }}>
+          {questions.map((q, qIdx) => (
+            <div key={qIdx} style={{
+              background: 'rgba(255,255,255,0.08)',
+              padding: '1.5rem',
+              borderRadius: '12px',
+              marginBottom: '1.5rem'
+            }}>
+              <h3 style={{ marginBottom: '1rem', color: '#fff' }}>Question #{qIdx + 1}</h3>
+
+              <label className="label">Question Text</label>
+              <input
+                type="text"
+                className="input"
+                value={q.text}
+                onChange={(e) => updateQuestion(qIdx, 'text', e.target.value)}
+                placeholder="Enter your question..."
+                style={{ marginBottom: '1rem' }}
+              />
+
+              <label className="label">Answer Choices</label>
+              {q.options.map((opt, oIdx) => (
+                <div key={oIdx} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
+                  <span style={{
+                    width: '32px',
+                    height: '32px',
+                    borderRadius: '50%',
+                    background: q.correctAnswer === oIdx ? '#10b981' : '#6366f1',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontWeight: 'bold',
+                    color: '#fff'
+                  }}>
+                    {String.fromCharCode(65 + oIdx)}
+                  </span>
+                  <input
+                    type="text"
+                    className="input"
+                    value={opt}
+                    onChange={(e) => updateOption(qIdx, oIdx, e.target.value)}
+                    placeholder={`Option ${String.fromCharCode(65 + oIdx)}`}
+                    style={{ flex: 1, marginBottom: 0 }}
+                  />
+                </div>
+              ))}
+
+              <label className="label" style={{ marginTop: '1rem' }}>Correct Answer</label>
+              <select
+                className="input"
+                value={q.correctAnswer}
+                onChange={(e) => updateQuestion(qIdx, 'correctAnswer', parseInt(e.target.value))}
+                style={{ marginBottom: '1rem' }}
+              >
+                {q.options.map((_, idx) => (
+                  <option key={idx} value={idx}>
+                    {String.fromCharCode(65 + idx)} - {q.options[idx] || '(empty)'}
+                  </option>
+                ))}
+              </select>
+
+              <label className="label">Explanation</label>
+              <textarea
+                className="input"
+                value={q.explanation}
+                onChange={(e) => updateQuestion(qIdx, 'explanation', e.target.value)}
+                placeholder="Explain why this answer is correct..."
+                rows={3}
+                style={{ resize: 'vertical' }}
+              />
+            </div>
+          ))}
+        </div>
+
+        <div style={{ display: 'flex', gap: '1rem', width: '100%' }}>
+          <button className="btn btn-secondary" onClick={() => setPage('home')}>
+            Back
+          </button>
+          <button
+            className="btn btn-primary"
+            onClick={handleImport}
+            disabled={importing}
+          >
+            {importing ? '⏳ Importing...' : '✅ Import Questions'}
+          </button>
+        </div>
       </div>
     </div>
   );
 }
 
-function JoinGame({ setPage }) {
-  const [code, setCode] = useState('');
-  const [name, setName] = useState('');
-
-  const handleJoin = () => {
-    if (code && name) {
-      socket.emit('joinGame', { code, name });
-    }
-  };
-
-  return (
-    <div className="card">
-      <h1 className="title">🚀 Join Game</h1>
-      
-      <div style={{ marginBottom: '30px' }}>
-        <label className="label">Game Code</label>
-        <input
-          className="input"
-          type="text"
-          placeholder="Enter 5-digit code"
-          maxLength="5"
-          value={code}
-          onChange={(e) => setCode(e.target.value)}
-        />
-      </div>
-
-      <div style={{ marginBottom: '30px' }}>
-        <label className="label">Your Name</label>
-        <input
-          className="input"
-          type="text"
-          placeholder="Enter your name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
-      </div>
-
-      <div style={{ display: 'flex', gap: '15px' }}>
-        <button className="btn btn-secondary" onClick={() => setPage('home')}>
-          ← Back
-        </button>
-        <button className="btn btn-primary" onClick={handleJoin} style={{ flex: 1 }}>
-          Join Game
-        </button>
-      </div>
-    </div>
-  );
-}
-
-function Lobby({ game, gameCode }) {
-  if (!game) return null;
+function Lobby({ game, gameCode, setPage }) {
+  const isHost = game && socket.id === game.host;
 
   const handleStart = () => {
-    socket.emit('startGame', gameCode);
+    socket.emit('startGame', { code: gameCode });
   };
 
-  const isHost = socket.id === game.host;
-
   return (
-    <div className="card">
-      <h1 className="title">🎮 Game Lobby</h1>
-      
-      <div style={{ 
-        background: '#667eea', 
-        color: 'white', 
-        padding: '30px', 
-        borderRadius: '16px',
-        textAlign: 'center',
-        marginBottom: '40px'
-      }}>
-        <div style={{ fontSize: '1.5rem', marginBottom: '10px' }}>Game Code</div>
-        <div style={{ fontSize: '4rem', fontWeight: 'bold', letterSpacing: '10px' }}>
+    <div className="container">
+      <div className="card">
+        <h2 className="title">Game Lobby</h2>
+
+        <div style={{
+          fontSize: '3rem',
+          fontWeight: 'bold',
+          letterSpacing: '1rem',
+          textAlign: 'center',
+          padding: '1rem',
+          background: 'rgba(255,255,255,0.1)',
+          borderRadius: '12px',
+          marginBottom: '2rem'
+        }}>
           {gameCode}
         </div>
-        <div style={{ fontSize: '1.5rem', marginTop: '15px' }}>
-          Topic: {game.topic} | Mode: {game.mode}
-        </div>
-      </div>
 
-      <div style={{ marginBottom: '40px' }}>
-        <h3 style={{ marginBottom: '20px', fontSize: '2rem' }}>
-          Players ({game.players.length})
-        </h3>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '15px' }}>
-          {game.players.map((player, idx) => (
-            <div key={idx} className="player-badge">
-              {player.name}
-            </div>
-          ))}
+        <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
+          <p style={{ fontSize: '1.2rem', opacity: 0.9 }}>
+            <Brain size={20} style={{ verticalAlign: 'middle', marginRight: '0.5rem' }} />
+            {game?.topic}
+          </p>
+          <p style={{ opacity: 0.7 }}>
+            {game?.mode === 'classic' ? '⏱️ Classic Mode' : '⚡ Speed Round'} • {game?.numQuestions} Questions
+          </p>
         </div>
-      </div>
 
-      {isHost && (
-        <button className="btn btn-primary" onClick={handleStart} style={{ width: '100%' }}>
-          🚀 Start Game
+        <div style={{ width: '100%', marginBottom: '2rem' }}>
+          <h3 style={{ marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <Users size={20} />
+            Players ({game?.players?.length || 0})
+          </h3>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+            {game?.players?.map((player, idx) => (
+              <div key={idx} className="player-badge">
+                {player.name}
+                {player.id === game.host && ' 👑'}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {isHost ? (
+          <button
+            className="btn btn-primary"
+            onClick={handleStart}
+            disabled={!game?.players || game.players.length < 1}
+          >
+            Start Game
+          </button>
+        ) : (
+          <p style={{ textAlign: 'center', opacity: 0.7 }}>
+            Waiting for host to start the game...
+          </p>
+        )}
+
+        <button className="btn btn-secondary" onClick={() => setPage('home')} style={{ marginTop: '1rem' }}>
+          Leave Game
         </button>
-      )}
-
-      {!isHost && (
-        <div style={{ textAlign: 'center', color: '#666', fontSize: '1.8rem' }}>
-          Waiting for host to start...
-        </div>
-      )}
+      </div>
     </div>
   );
 }
 
-function GamePlay({ gameCode }) {
-  const [question, setQuestion] = useState(null);
-  const [timeLeft, setTimeLeft] = useState(30);
+function GamePlay({ game }) {
   const [selectedAnswer, setSelectedAnswer] = useState(null);
-  const [submitted, setSubmitted] = useState(false);
-  const [results, setResults] = useState(null);
-  const [leaderboard, setLeaderboard] = useState(null);
+  const [startTime] = useState(Date.now());
+  const [timeLeft, setTimeLeft] = useState(15);
 
   useEffect(() => {
-    socket.on('newQuestion', (data) => {
-      setQuestion(data.question);
-      setTimeLeft(30);
-      setSelectedAnswer(null);
-      setSubmitted(false);
-      setResults(null);
-      setLeaderboard(null);
-    });
+    setSelectedAnswer(null);
+    setTimeLeft(15);
 
-    socket.on('questionResults', (data) => {
-      setResults(data);
-    });
-
-    socket.on('leaderboardUpdate', (data) => {
-      setLeaderboard(data.leaderboard);
-    });
-
-    socket.on('gameEnded', (data) => {
-      setLeaderboard(data.leaderboard);
-      setQuestion(null);
-    });
-
-    return () => {
-      socket.off('newQuestion');
-      socket.off('questionResults');
-      socket.off('leaderboardUpdate');
-      socket.off('gameEnded');
-    };
-  }, []);
-
-  useEffect(() => {
-    if (question && !submitted && timeLeft > 0) {
-      const timer = setInterval(() => {
-        setTimeLeft(prev => prev - 1);
-      }, 1000);
-      return () => clearInterval(timer);
-    }
-  }, [question, submitted, timeLeft]);
-
-  const handleSubmit = () => {
-    if (selectedAnswer !== null && !submitted) {
-      setSubmitted(true);
-      socket.emit('submitAnswer', {
-        code: gameCode,
-        answer: selectedAnswer,
-        timeTaken: 30 - timeLeft
+    const timer = setInterval(() => {
+      setTimeLeft(prev => {
+        if (prev <= 1) {
+          clearInterval(timer);
+          return 0;
+        }
+        return prev - 1;
       });
-    }
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [game?.currentQuestion]);
+
+  const handleAnswer = (answerIndex) => {
+    if (selectedAnswer !== null) return;
+
+    setSelectedAnswer(answerIndex);
+    const responseTime = Date.now() - startTime;
+
+    socket.emit('submitAnswer', {
+      code: game.code,
+      answer: answerIndex,
+      responseTime
+    });
   };
 
-  if (leaderboard && !question) {
-    return (
+  const question = game?.currentQuestion;
+  if (!question) return null;
+
+  return (
+    <div className="container">
       <div className="card">
-        <h1 className="title">🏆 Final Rankings</h1>
-        <div style={{ marginTop: '40px' }}>
-          {leaderboard.slice(0, 5).map((entry, idx) => (
-            <div key={idx} className="leaderboard-item">
-              <span style={{ fontSize: '2.5rem' }}>
-                {idx === 0 ? '👑' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`}
-              </span>
-              <span style={{ flex: 1, fontSize: '2rem' }}>
-                {entry.name || entry.team}
-              </span>
-              <span style={{ fontSize: '2.5rem', fontWeight: 'bold', color: '#667eea' }}>
-                {entry.score}
-              </span>
-            </div>
-          ))}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
+          <span style={{ opacity: 0.7 }}>
+            Question {question.index + 1} / {question.total}
+          </span>
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.5rem',
+            fontSize: '1.5rem',
+            fontWeight: 'bold',
+            color: timeLeft <= 5 ? '#ef4444' : '#10b981'
+          }}>
+            <Clock size={24} />
+            {timeLeft}s
+          </div>
         </div>
-      </div>
-    );
-  }
 
-  if (!question) {
-    return (
-      <div className="card">
-        <h1 className="title">Loading...</h1>
-      </div>
-    );
-  }
+        <h2 className="question-text">{question.text}</h2>
 
-  if (leaderboard) {
-    return (
-      <div className="card">
-        <h1 className="title">📊 Leaderboard</h1>
-        <div style={{ marginTop: '40px' }}>
-          {leaderboard.map((entry, idx) => (
-            <div key={idx} className="leaderboard-item">
-              <span style={{ fontSize: '2rem' }}>#{idx + 1}</span>
-              <span style={{ flex: 1, fontSize: '1.8rem' }}>
-                {entry.name || entry.team}
-              </span>
-              <span style={{ fontSize: '2rem', fontWeight: 'bold', color: '#667eea' }}>
-                {entry.score}
-              </span>
-            </div>
-          ))}
-        </div>
-      </div>
-    );
-  }
-
-  if (results) {
-    const colors = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6'];
-    return (
-      <div className="card">
-        <h1 className="title">📝 Results</h1>
-        <div className="question-text">{question.text}</div>
         <div className="answer-grid">
           {question.options.map((option, idx) => (
             <button
               key={idx}
-              className="answer-btn"
-              style={{
-                background: idx === results.correctAnswer ? '#10b981' : colors[idx],
-                opacity: idx === results.correctAnswer ? 1 : 0.5,
-                cursor: 'default'
-              }}
+              className={`answer-btn ${selectedAnswer === idx ? 'selected' : ''}`}
+              onClick={() => handleAnswer(idx)}
+              disabled={selectedAnswer !== null}
             >
-              {option}
-              {idx === results.correctAnswer && ' ✓'}
+              <span className="answer-letter">{String.fromCharCode(65 + idx)}</span>
+              <span>{option}</span>
             </button>
           ))}
         </div>
-        <div style={{ 
-          background: '#f3f4f6', 
-          padding: '30px', 
-          borderRadius: '16px',
-          marginTop: '30px',
-          fontSize: '1.8rem'
-        }}>
-          <strong>Explanation:</strong> {results.explanation}
-        </div>
-      </div>
-    );
-  }
 
-  const colors = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6'];
-
-  return (
-    <div className="card">
-      <div style={{ 
-        display: 'flex', 
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        marginBottom: '40px'
-      }}>
-        <h2 style={{ fontSize: '2.5rem' }}>⏱️ Time: {timeLeft}s</h2>
-        {submitted && (
-          <div style={{ 
-            background: '#10b981', 
-            color: 'white', 
-            padding: '15px 30px',
-            borderRadius: '12px',
-            fontSize: '1.8rem'
-          }}>
-            ✓ Answer Submitted!
-          </div>
+        {selectedAnswer !== null && (
+          <p style={{ textAlign: 'center', marginTop: '1rem', opacity: 0.7 }}>
+            ✅ Answer submitted! Waiting for others...
+          </p>
         )}
       </div>
+    </div>
+  );
+}
 
-      <div className="question-text">{question.text}</div>
+function ResultsScreen({ game }) {
+  const results = game?.results;
+  const isHost = game && socket.id === game.host;
 
-      <div className="answer-grid">
-        {question.options.map((option, idx) => (
-          <button
-            key={idx}
-            className="answer-btn"
-            style={{
-              background: colors[idx],
-              opacity: selectedAnswer === idx ? 1 : (selectedAnswer === null ? 1 : 0.6),
-              transform: selectedAnswer === idx ? 'scale(1.05)' : 'scale(1)',
-              border: selectedAnswer === idx ? '5px solid white' : 'none'
-            }}
-            onClick={() => !submitted && setSelectedAnswer(idx)}
-            disabled={submitted}
-          >
-            {option}
+  const handleNext = () => {
+    socket.emit('nextQuestion', { code: game.code });
+  };
+
+  if (!results) return null;
+
+  const myResult = results.results.find(r => r.playerId === socket.id);
+
+  return (
+    <div className="container">
+      <div className="card">
+        <div style={{
+          textAlign: 'center',
+          padding: '2rem',
+          background: myResult?.correct ? 'rgba(16, 185, 129, 0.1)' : 'rgba(239, 68, 68, 0.1)',
+          borderRadius: '12px',
+          marginBottom: '2rem'
+        }}>
+          {myResult?.correct ? (
+            <>
+              <CheckCircle size={64} color="#10b981" style={{ marginBottom: '1rem' }} />
+              <h2 style={{ color: '#10b981', marginBottom: '0.5rem' }}>Correct!</h2>
+              <p style={{ fontSize: '2rem', fontWeight: 'bold', color: '#10b981' }}>
+                +{myResult.points} points
+              </p>
+              <p style={{ opacity: 0.7, marginTop: '0.5rem' }}>
+                <Clock size={16} style={{ verticalAlign: 'middle' }} /> {(myResult.responseTime / 1000).toFixed(2)}s
+              </p>
+            </>
+          ) : (
+            <>
+              <XCircle size={64} color="#ef4444" style={{ marginBottom: '1rem' }} />
+              <h2 style={{ color: '#ef4444' }}>Incorrect</h2>
+              <p style={{ opacity: 0.7, marginTop: '0.5rem' }}>
+                <Clock size={16} style={{ verticalAlign: 'middle' }} /> {(myResult.responseTime / 1000).toFixed(2)}s
+              </p>
+            </>
+          )}
+        </div>
+
+        <div style={{
+          background: 'rgba(99, 102, 241, 0.1)',
+          padding: '1.5rem',
+          borderRadius: '12px',
+          marginBottom: '2rem'
+        }}>
+          <h3 style={{ marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <Brain size={20} />
+            Explanation
+          </h3>
+          <p style={{ lineHeight: '1.6', opacity: 0.9 }}>
+            {results.explanation}
+          </p>
+        </div>
+
+        <div style={{ marginBottom: '2rem' }}>
+          <h3 style={{ marginBottom: '1rem' }}>Player Results</h3>
+          {results.results
+            .sort((a, b) => b.score - a.score)
+            .map((result, idx) => (
+              <div key={idx} className="leaderboard-item">
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                  {result.correct ? (
+                    <CheckCircle size={20} color="#10b981" />
+                  ) : (
+                    <XCircle size={20} color="#ef4444" />
+                  )}
+                  <span>{result.playerName}</span>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                  <span style={{ opacity: 0.7, fontSize: '0.9rem' }}>
+                    {(result.responseTime / 1000).toFixed(2)}s
+                  </span>
+                  <span style={{ fontWeight: 'bold' }}>
+                    {result.correct ? `+${result.points}` : '0'} pts
+                  </span>
+                  <span style={{ opacity: 0.7 }}>
+                    Total: {result.score}
+                  </span>
+                </div>
+              </div>
+            ))}
+        </div>
+
+        {isHost ? (
+          <button className="btn btn-primary" onClick={handleNext}>
+            Next Question ▶️
           </button>
-        ))}
+        ) : (
+          <p style={{ textAlign: 'center', opacity: 0.7 }}>
+            Waiting for host to continue...
+          </p>
+        )}
       </div>
+    </div>
+  );
+}
 
-      {selectedAnswer !== null && !submitted && (
-        <button 
-          className="btn btn-primary" 
-          onClick={handleSubmit}
-          style={{ 
-            width: '100%',
-            marginTop: '30px',
-            fontSize: '2rem',
-            padding: '30px'
-          }}
-        >
-          ✅ Submit Answer
+function Leaderboard({ game, setPage }) {
+  const scores = game?.finalScores || [];
+
+  return (
+    <div className="container">
+      <div className="card">
+        <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
+          <Trophy size={64} color="#fbbf24" style={{ marginBottom: '1rem' }} />
+          <h2 className="title">Game Over!</h2>
+        </div>
+
+        <div style={{ width: '100%', marginBottom: '2rem' }}>
+          {scores.map((player, idx) => (
+            <div
+              key={idx}
+              className="leaderboard-item"
+              style={{
+                background: idx === 0 ? 'rgba(251, 191, 36, 0.2)' : undefined,
+                border: idx === 0 ? '2px solid #fbbf24' : undefined
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                <span style={{ fontSize: '2rem', fontWeight: 'bold', minWidth: '3rem' }}>
+                  {idx === 0 ? '👑' : `#${idx + 1}`}
+                </span>
+                <span style={{ fontSize: '1.2rem' }}>{player.name}</span>
+              </div>
+              <span style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#fbbf24' }}>
+                {player.score}
+              </span>
+            </div>
+          ))}
+        </div>
+
+        <button className="btn btn-primary" onClick={() => setPage('home')}>
+          Back to Home
         </button>
-      )}
+      </div>
     </div>
   );
 }
